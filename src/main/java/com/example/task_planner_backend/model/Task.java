@@ -1,6 +1,8 @@
 package com.example.task_planner_backend.model;
 
-
+import com.example.task_planner_backend.constants.PriorityMessages;
+import com.example.task_planner_backend.constants.StatusMessages;
+import com.example.task_planner_backend.constants.TaskMessages;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,8 +23,8 @@ public class Task {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "El título es obligatorio")
-    @Size(max = 150, message = "Máximo 150 caracteres")
+    @NotBlank(message = TaskMessages.TITLE_REQUIRED)
+    @Size(max = 150, message = TaskMessages.TITLE_MAX)
     @Column(nullable = false, length = 150)
     private String title;
 
@@ -33,7 +35,7 @@ public class Task {
 
     private LocalDate endDate;
 
-    @Size(max = 100, message = "Máximo 100 caracteres")
+    @Size(max = 100, message = TaskMessages.ASSIGNEE_MAX)
     @Column(length = 100)
     private String assignee;
 
@@ -43,12 +45,12 @@ public class Task {
     @Column(nullable = false)
     private Integer position;
 
-    @NotNull(message = "El estado es obligatorio")
+    @NotNull(message = StatusMessages.REQUIRED)
     @ManyToOne(optional = false)
     @JoinColumn(name = "status_id")
     private Status status;
 
-    @NotNull(message = "La prioridad es obligatoria")
+    @NotNull(message = PriorityMessages.REQUIRED)
     @ManyToOne(optional = false)
     @JoinColumn(name = "priority_id")
     private Priority priority;
