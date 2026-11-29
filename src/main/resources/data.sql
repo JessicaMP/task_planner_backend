@@ -8,6 +8,3 @@ INSERT IGNORE INTO priorities (id, label, color) VALUES
 (1, 'Lower 🔘', 'secondary'),
 (2, 'Medium 🟡', 'warning'),
 (3, 'High ✅', 'success');
-
-INSERT IGNORE INTO users (id, name, email, created_at) VALUES
-(1, 'Admin', 'admin@taskplanner.com', NOW());

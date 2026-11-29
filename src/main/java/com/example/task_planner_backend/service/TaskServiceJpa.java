@@ -13,6 +13,7 @@ import com.example.task_planner_backend.repository.PriorityRepository;
 import com.example.task_planner_backend.repository.StatusRepository;
 import com.example.task_planner_backend.repository.TaskRepository;
 import com.example.task_planner_backend.repository.UserRepository;
+import com.example.task_planner_backend.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,9 +23,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TaskServiceJpa implements TaskService {
 
-    // Single user for now (id 1, created in data.sql)
-    private static final Long DEFAULT_USER_ID = 1L;
-
     private final TaskRepository taskRepository;
     private final StatusRepository statusRepository;
     private final PriorityRepository priorityRepository;
@@ -32,12 +30,15 @@ public class TaskServiceJpa implements TaskService {
 
     @Override
     public List<Task> findAll() {
-        return taskRepository.findAllByOrderByStatus_SortOrderAscPositionAsc();
+        Long userId = SecurityUtil.getCurrentUserId();
+        return taskRepository.findAllByUser_IdOrderByStatus_SortOrderAscPositionAsc(userId);
     }
 
     @Override
     public Task findById(Long id) {
-        return taskRepository.findById(id)
+        Long userId = SecurityUtil.getCurrentUserId();
+        // If the task belongs to another user, it is treated as not found
+        return taskRepository.findByIdAndUser_Id(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(TaskMessages.NOT_FOUND + id));
     }
 
@@ -46,7 +47,7 @@ public class TaskServiceJpa implements TaskService {
         task.setId(null);
         task.setStatus(findStatus(task.getStatus().getId()));
         task.setPriority(findPriority(task.getPriority().getId()));
-        task.setUser(findDefaultUser());
+        task.setUser(findCurrentUser());
 
         // If no position is sent, the card goes to the end of its column
         if (task.getPosition() == null) {
@@ -107,12 +108,14 @@ public class TaskServiceJpa implements TaskService {
                 .orElseThrow(() -> new IllegalArgumentException(PriorityMessages.NOT_FOUND + priorityId));
     }
 
-    private User findDefaultUser() {
-        return userRepository.findById(DEFAULT_USER_ID)
-                .orElseThrow(() -> new IllegalStateException(UserMessages.DEFAULT_USER_NOT_FOUND));
+    private User findCurrentUser() {
+        Long userId = SecurityUtil.getCurrentUserId();
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(UserMessages.NOT_FOUND + userId));
     }
 
     private int nextPosition(Integer statusId) {
-        return (int) taskRepository.countByStatus_Id(statusId);
+        Long userId = SecurityUtil.getCurrentUserId();
+        return (int) taskRepository.countByUser_IdAndStatus_Id(userId, statusId);
     }
 }
