@@ -1,5 +1,6 @@
 package com.example.task_planner_backend.controller;
 
+import com.example.task_planner_backend.constants.PriorityMessages;
 import com.example.task_planner_backend.model.Priority;
 import com.example.task_planner_backend.repository.PriorityRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,6 @@ public class PriorityController {
         return priorityRepository.findById(id)
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(Map.of("error", "Prioridad no encontrada: " + id)));
+                        .body(Map.of("error", PriorityMessages.NOT_FOUND + id)));
     }
 }
