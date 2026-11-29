@@ -21,7 +21,7 @@ public class JwtUtil {
     private String secretKey;
 
     // Tiempo de expiración en milisegundos (viene de application.properties)
-    @Value("${jwt.expiration-ms}")
+    @Value("${jwt.expiration-ms:36000000}")
     private long expirationMs;
 
     // Método para generar la clave de firma
