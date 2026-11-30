@@ -4,7 +4,7 @@ API REST del **Task Planner**, un tablero de tareas tipo Kanban con cuatro colum
 
 - **Frontend:** https://jessicamp.github.io/task_planner/
 - **Repositorio:** https://github.com/JessicaMP/task_planner_backend
-- **API en producción:** `https://TU_URL_DE_SNAPDEPLOY`
+- **API en producción:** `https://task-planner-backend-ba468.containers.snapdeploy.app`
 
 ---
 
